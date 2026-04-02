@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sterling Tree Estimator — Christmas Decor</title>
+  <style>
+    :root {
+      --red: #BE1E2D;
+      --red-dark: #8B1120;
+      --red-light: #D94455;
+      --green: #3A7D44;
+      --green-dark: #255C2E;
+      --green-light: #52A862;
+      --bg: #0C0C0C;
+      --card: #161616;
+      --border: #242424;
+      --text: #F0ECEA;
+      --muted: #6A6060;
+      --warm: #E8D5B0;
+      --gold: #C8A84B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+
+    .hdr { background: #0A0A0A; border-bottom: 2px solid var(--red); padding: 18px 20px; text-align: center; }
+    .hdr-brand { font-size: 0.7rem; letter-spacing: 3px; color: var(--red); text-transform: uppercase; margin-bottom: 6px; }
+    .hdr-title { font-size: 1.5rem; font-weight: 700; color: #fff; }
+    .hdr-title span { color: var(--red); }
+    .hdr-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    .tabs { display: flex; background: #111; border-bottom: 1px solid #1E1E1E; max-width: 900px; margin: 0 auto; }
+    .tab { flex: 1; padding: 13px 8px; background: none; border: none; border-bottom: 3px solid transparent;
+           color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; text-transform: uppercase;
+           letter-spacing: 1px; transition: all .2s; }
+    .tab:hover { color: var(--text); }
+    .tab.on { color: var(--red-light); border-bottom-color: var(--red); }
+
+    .wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+    .ctitle { font-size: 0.72rem; color: var(--red); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700;
+              margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .ctitle::after { content:''; flex:1; height:1px; background: var(--border); }
+    .ctitle.green { color: var(--green-light); }
+
+    .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px,1fr)); gap: 7px; }
+    .sbtn { background: #1C1C1C; border: 1px solid var(--border); border-radius: 7px; color: var(--muted);
+            font-size: .95rem; font-weight: 600; padding: 11px 4px; cursor: pointer; text-align: center; transition: all .15s; }
+    .sbtn:hover { border-color: var(--red); color: var(--text); }
+    .sbtn.on { border-color: var(--red); background: var(--red-dark); color: #fff; }
+
+    .hbadge { display: none; align-items: center; gap: 8px; margin-top: 12px;
+              background: #1C0810; border: 1px solid var(--red-dark); border-radius: 20px;
+              padding: 5px 14px; font-size: .78rem; color: var(--red-light); width: fit-content; }
+    .hbadge.show { display: flex; }
+    .hbadge strong { color: #fff; }
+
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    @media(max-width:500px){ .fgrid { grid-template-columns:1fr; } }
+    .full { grid-column: 1/-1; }
+    .field label { display:block; font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:6px; }
+    .field input[type=number], .field select {
+      width:100%; background:#1C1C1C; border:1px solid var(--border); border-radius:6px;
+      color:var(--text); font-size:.92rem; padding:9px 11px; outline:none; transition:border-color .15s; }
+    .field input:focus, .field select:focus { border-color: var(--red); }
+    .rrow { display:flex; align-items:center; gap:10px; }
+    .rrow input { flex:1; accent-color:var(--red); }
+    .rrow .val { min-width:22px; text-align:right; font-weight:700; font-size:.95rem; }
+    .exp-ends { display:flex; justify-content:space-between; font-size:.68rem; color:#3A3A3A; margin-top:3px; }
+    .pfx-wrap { position:relative; }
+    .pfx-wrap .pfx { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+    .pfx-wrap input { padding-left:22px !important; }
+
+    .hero { text-align:center; padding:14px 0 10px; }
+    .hero .hl { font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+    .hero .hv { font-size:2.6rem; font-weight:700; color:var(--red-light); line-height:1.1; margin:4px 0 2px; }
+    .hero .hr { font-size:.8rem; color:var(--muted); }
+
+    .phases { border-top:1px solid var(--border); padding-top:14px; margin-top:14px; }
+    .phase { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+    .ph-label { flex:0 0 170px; font-size:.8rem; color:#C0B0B0; }
+    .ph-wrap { flex:1; background:#1C1C1C; border-radius:4px; height:6px; overflow:hidden; }
+    .ph-bar { height:100%; border-radius:4px; transition:width .35s; }
+    .ph-bar.inst { background: linear-gradient(90deg, var(--red-dark), var(--red-light)); }
+    .ph-bar.tdwn { background: linear-gradient(90deg, var(--green-dark), var(--green-light)); }
+    .ph-time { flex:0 0 55px; text-align:right; font-size:.78rem; color:var(--muted); }
+
+    .specs { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:7px; margin-top:12px; }
+    .spec { background:#1C1C1C; border-radius:6px; padding:8px 11px; }
+    .spec .sl { font-size:.68rem; color:var(--muted); }
+    .spec .sv { font-size:.92rem; font-weight:600; margin-top:1px; }
+
+    .tipbox { background:#0A1A0C; border:1px solid var(--green-dark); border-radius:7px;
+              padding:11px 13px; font-size:.8rem; color:#8EC498; line-height:1.65; margin-top:12px; }
+    .tipbox strong { color:var(--green-light); }
+
+    .model-toggle { display:flex; background:#1A1A1A; border-radius:8px; padding:4px; margin-bottom:14px; }
+    .mbtn { flex:1; padding:9px; border:none; background:none; border-radius:6px;
+            color:var(--muted); font-size:.82rem; font-weight:700; cursor:pointer; transition:all .2s; }
+    .mbtn.on { background:var(--red); color:#fff; }
+    .mpanel { display:none; }
+    .mpanel.on { display:block; }
+
+    .psumm { background:#0F0F0F; border-radius:8px; padding:15px; margin:12px 0; }
+    .pline { display:flex; justify-content:space-between; align-items:baseline;
+             padding:5px 0; border-bottom:1px solid #1A1A1A; font-size:.85rem; }
+    .pline:last-child { border-bottom:none; }
+    .pline .pl { color:var(--muted); }
+    .pline .pv { color:var(--text); font-weight:600; }
+    .pline.sec .pl { color:var(--red); font-size:.68rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; padding-top:8px; }
+    .pline.tot .pl { color:var(--warm); }
+    .pline.tot .pv { color:var(--gold); font-size:1.1rem; }
+    .pline.grand .pl { color:#fff; font-weight:700; font-size:.95rem; }
+    .pline.grand .pv { color:var(--gold); font-size:1.35rem; }
+    .divider { border-top:1px solid var(--border); margin:10px 0; }
+    .note { font-size:.74rem; color:var(--muted); margin-top:8px; line-height:1.5; }
+
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-brand">Christmas Decor®</div>
+  <div class="hdr-title">Sterling <span>Outdoor Frame</span> Tree</div>
+  <div class="hdr-sub">Installation Time &amp; Proposal Estimator</div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="showTab('time',this)">&#9201; Time Estimator</button>
+  <button class="tab" onclick="showTab('proposal',this)">&#128203; Proposal</button>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="ctitle">Select Tree Size</div>
+    <div class="sgrid" id="sizeGrid"></div>
+    <div class="hbadge" id="hbadge">
+      Height difficulty: <strong id="hbVal">—</strong> <span id="hbDesc"></span>
+    </div>
+  </div>
+
+  <!-- TIME TAB -->
+  <div id="tab-time">
+    <div class="card">
+      <div class="ctitle">Crew &amp; Conditions</div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Workers on site</label>
+          <div class="rrow">
+            <input type="range" id="crewSize" min="1" max="20" value="4" oninput="updateCrew(this)">
+            <span class="val" id="crewLabel">4</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Lift / equipment</label>
+          <select id="lift" onchange="recalc()">
+            <option value="1.0">Lift or scaffolding</option>
+            <option value="1.35">Ladders only</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Experience &mdash; <span id="expLabel" style="color:var(--red-light);font-weight:700;text-transform:none;letter-spacing:0"></span> <span id="expMult" style="color:var(--muted);font-size:.72rem;font-weight:400;"></span></label>
+          <input type="range" id="experience" min="1" max="10" value="5" oninput="updateExp(this)">
+          <div class="exp-ends"><span>Absolute beginner</span><span>Expert installer</span></div>
+        </div>
+        <div class="field">
+          <label>Conditions</label>
+          <select id="conditions" onchange="recalc()">
+            <option value="1.0">Good (dry, mild)</option>
+            <option value="1.15">Moderate (wind / cool)</option>
+            <option value="1.35">Difficult (cold, rain, wind)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="timeResults">
+      <div class="ctitle">Install Estimate</div>
+      <div class="hero">
+        <div class="hl">Total wall-clock time</div>
+        <div class="hv" id="totalHours">—</div>
+        <div class="hr" id="timeRange"></div>
+      </div>
+      <div class="phases">
+        <div class="ctitle" style="margin-bottom:10px;">Install phases</div>
+        <div id="installPhases"></div>
+      </div>
+      <div class="phases">
+        <div class="ctitle green" style="margin-bottom:10px;">Takedown phases <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:.7rem;">(estimated)</span></div>
+        <div id="takedownPhases"></div>
+      </div>
+      <div class="phases">
+        <div class="ctitle" style="margin-bottom:10px;">Tree specs</div>
+        <div class="specs" id="specsGrid"></div>
+      </div>
+      <div class="tipbox" id="tipBox"></div>
+    </div>
+  </div>
+
+  <!-- PROPOSAL TAB -->
+  <div id="tab-proposal" class="hidden">
+    <div class="card">
+      <div class="ctitle">Labor &amp; Cost Inputs</div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Labor rate ($/hr per worker)</label>
+          <div class="pfx-wrap"><span class="pfx">$</span>
+            <input type="number" id="laborRate" value="35" min="1" oninput="recalcProposal()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Overhead / markup</label>
+          <select id="markup" onchange="recalcProposal()">
+            <option value="1.0">None (0%)</option>
+            <option value="1.1">10%</option>
+            <option value="1.15">15%</option>
+            <option value="1.2" selected>20%</option>
+            <option value="1.25">25%</option>
+            <option value="1.3">30%</option>
+            <option value="1.4">40%</option>
+            <option value="1.5">50%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tree purchase price</label>
+          <div class="pfx-wrap"><span class="pfx">$</span>
+            <input type="number" id="treePrice" value="" min="0" placeholder="0" oninput="recalcProposal()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Annual storage fee</label>
+          <div class="pfx-wrap"><span class="pfx">$</span>
+            <input type="number" id="storageFee" value="500" min="0" oninput="recalcProposal()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="noTreeMsg" class="card" style="text-align:center;color:var(--muted);padding:32px;">
+      Select a tree size above to generate a proposal
+    </div>
+
+    <div class="card hidden" id="proposalCard">
+      <div class="ctitle">Proposal</div>
+      <div class="model-toggle">
+        <button class="mbtn on" id="mbtn-purchase" onclick="showModel('purchase')">Purchase + Service</button>
+        <button class="mbtn" id="mbtn-lease" onclick="showModel('lease')">Annual Lease</button>
+      </div>
+
+      <!-- Purchase panel -->
+      <div class="mpanel on" id="mpanel-purchase">
+        <div class="psumm">
+          <div class="pline sec"><span class="pl">Tree</span><span class="pv"></span></div>
+          <div class="pline"><span class="pl">Purchase price</span><span class="pv" id="p-treeprice">—</span></div>
+          <div class="pline sec"><span class="pl">Installation</span><span class="pv"></span></div>
+          <div class="pline"><span class="pl">Person-hours</span><span class="pv" id="p-inst-hrs">—</span></div>
+          <div class="pline"><span class="pl">Labor subtotal</span><span class="pv" id="p-inst-sub">—</span></div>
+          <div class="pline"><span class="pl">Markup (<span id="p-mkpct">20</span>%)</span><span class="pv" id="p-inst-mkup">—</span></div>
+          <div class="pline"><span class="pl">Install total</span><span class="pv" id="p-inst-tot">—</span></div>
+          <div class="pline sec"><span class="pl">Takedown</span><span class="pv"></span></div>
+          <div class="pline"><span class="pl">Person-hours</span><span class="pv" id="p-td-hrs">—</span></div>
+          <div class="pline"><span class="pl">Labor subtotal</span><span class="pv" id="p-td-sub">—</span></div>
+          <div class="pline"><span class="pl">Markup</span><span class="pv" id="p-td-mkup">—</span></div>
+          <div class="pline"><span class="pl">Takedown total</span><span class="pv" id="p-td-tot">—</span></div>
+          <div class="divider"></div>
+          <div class="pline grand"><span class="pl">Total Project Cost</span><span class="pv" id="p-grand">—</span></div>
+        </div>
+        <div class="note">Includes tree purchase + Year 1 installation &amp; takedown.</div>
+      </div>
+
+      <!-- Lease panel -->
+      <div class="mpanel" id="mpanel-lease">
+        <div class="fgrid" style="margin-bottom:13px;">
+          <div class="field">
+            <label>Lease term</label>
+            <select id="leaseYears" onchange="recalcProposal()">
+              <option value="3">3 years</option>
+              <option value="5" selected>5 years</option>
+              <option value="7">7 years</option>
+              <option value="10">10 years</option>
+            </select>
+          </div>
+        </div>
+        <div class="psumm">
+          <div class="pline sec"><span class="pl">Annual breakdown</span><span class="pv"></span></div>
+          <div class="pline"><span class="pl">Tree amortization / yr</span><span class="pv" id="l-amort">—</span></div>
+          <div class="pline"><span class="pl">Annual install labor</span><span class="pv" id="l-inst">—</span></div>
+          <div class="pline"><span class="pl">Annual takedown labor</span><span class="pv" id="l-td">—</span></div>
+          <div class="pline"><span class="pl">Off-season storage</span><span class="pv" id="l-stor">—</span></div>
+          <div class="pline"><span class="pl">Markup (<span id="l-mkpct">20</span>%)</span><span class="pv" id="l-mkup">—</span></div>
+          <div class="pline tot"><span class="pl">Annual lease fee</span><span class="pv" id="l-annual">—</span></div>
+          <div class="divider"></div>
+          <div class="pline"><span class="pl">Total over <span id="l-yrlbl">5</span> yrs</span><span class="pv" id="l-total">—</span></div>
+          <div class="pline grand"><span class="pl">vs. Purchase total</span><span class="pv" id="l-vs">—</span></div>
+        </div>
+        <div class="note">Annual fee covers installation, takedown, off-season storage, and tree amortization. "vs. Purchase total" shows the difference between total lease cost and the one-time purchase + Year 1 service.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TREES = [
+  {size:"12'",ft:12, branches:17, tips:5694,  litCount:3100,  boxes:4,  watts:2.08, frameDia:24, totalDia:96 },
+  {size:"14'",ft:14, branches:25, tips:8254,  litCount:4300,  boxes:7,  watts:2.88, frameDia:36, totalDia:108},
+  {size:"16'",ft:16, branches:35, tips:11454, litCount:5800,  boxes:7,  watts:3.88, frameDia:48, totalDia:120},
+  {size:"18'",ft:18, branches:47, tips:15294, litCount:7600,  boxes:9,  watts:5.08, frameDia:60, totalDia:132},
+  {size:"20'",ft:20, branches:62, tips:20094, litCount:9850,  boxes:12, watts:6.58, frameDia:72, totalDia:144},
+  {size:"22'",ft:22, branches:80, tips:25854, litCount:12550, boxes:15, watts:8.38, frameDia:84, totalDia:156},
+  {size:"24'",ft:24, branches:101,tips:32574, litCount:15700, boxes:19, watts:10.48,frameDia:96, totalDia:168},
+  {size:"26'",ft:26, branches:125,tips:40254, litCount:19300, boxes:23, watts:12.88,frameDia:108,totalDia:180},
+  {size:"28'",ft:28, branches:152,tips:48894, litCount:23350, boxes:27, watts:15.58,frameDia:120,totalDia:192},
+  {size:"30'",ft:30, branches:182,tips:58494, litCount:27850, boxes:33, watts:18.58,frameDia:132,totalDia:204},
+  {size:"32'",ft:32, branches:215,tips:69054, litCount:32800, boxes:38, watts:21.88,frameDia:144,totalDia:216},
+  {size:"34'",ft:34, branches:251,tips:80574, litCount:38200, boxes:44, watts:25.48,frameDia:156,totalDia:228},
+  {size:"36'",ft:36, branches:290,tips:93054, litCount:44050, boxes:51, watts:29.38,frameDia:168,totalDia:240},
+  {size:"38'",ft:38, branches:332,tips:106494,litCount:50350, boxes:58, watts:33.58,frameDia:180,totalDia:252},
+  {size:"40'",ft:40, branches:377,tips:120894,litCount:57100, boxes:66, watts:38.08,frameDia:192,totalDia:264},
+  {size:"42'",ft:42, branches:425,tips:136254,litCount:64300, boxes:74, watts:42.88,frameDia:204,totalDia:276},
+  {size:"44'",ft:44, branches:476,tips:152574,litCount:71950, boxes:82, watts:47.98,frameDia:216,totalDia:288},
+  {size:"46'",ft:46, branches:530,tips:169854,litCount:80050, boxes:91, watts:53.38,frameDia:228,totalDia:300},
+  {size:"48'",ft:48, branches:587,tips:188094,litCount:88600, boxes:100,watts:59.08,frameDia:240,totalDia:312},
+  {size:"50'",ft:50, branches:647,tips:207294,litCount:97600, boxes:111,watts:65.08,frameDia:252,totalDia:324},
+];
+
+const EXP = [
+  {label:"Absolute beginner — never done this",   mult:2.0 },
+  {label:"First time with this type of tree",     mult:1.65},
+  {label:"Done a frame tree once before",         mult:1.35},
+  {label:"A few installs, still learning",        mult:1.15},
+  {label:"Some experience",                       mult:1.0 },
+  {label:"Comfortable with frame trees",          mult:0.85},
+  {label:"Experienced — done 5+ installs",        mult:0.72},
+  {label:"Very experienced crew",                 mult:0.60},
+  {label:"Done this exact tree before",           mult:0.50},
+  {label:"Expert — annual install, tight team",   mult:0.40},
+];
+
+function hm(ft){ return 1 + 0.015*(ft-12); }
+function hmLabel(h){
+  if(h<1.08) return 'Minimal';
+  if(h<1.18) return 'Low';
+  if(h<1.28) return 'Moderate';
+  if(h<1.38) return 'High';
+  if(h<1.48) return 'Very high';
+  return 'Extreme';
+}
+
+function getInstallPhases(tree){
+  const h=hm(tree.ft);
+  return [
+    {label:"Site prep & unboxing",   mins: 30 + tree.boxes*14              },
+    {label:"Frame assembly",          mins:(60 + tree.branches*1.75)*h      },
+    {label:"Branch attachment",       mins: tree.branches*3.5*h             },
+    {label:"Tip fluffing",            mins:(tree.tips/100)*2.0*h            },
+    {label:"Electrical check",        mins: 15 + (tree.litCount/1000)*5     },
+    {label:"Final shaping & cleanup", mins:(20 + tree.branches*0.8)*h       },
+  ];
+}
+
+function getTakedownPhases(tree){
+  const h=hm(tree.ft);
+  return [
+    {label:"Takedown prep",           mins: 15 + tree.boxes*5              },
+    {label:"Branch removal & fold",   mins: tree.branches*2.2*h            },
+    {label:"Frame disassembly",       mins:(35 + tree.branches*1.2)*h      },
+    {label:"Boxing & load-out",       mins: 20 + tree.boxes*7              },
+    {label:"Electrical disconnect",   mins: 8 + (tree.litCount/1000)*2     },
+  ];
+}
+
+let selTree=null, _c=null;
+
+// Build size buttons
+const sg=document.getElementById('sizeGrid');
+TREES.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.className='sbtn'; b.textContent=t.size;
+  b.onclick=()=>{
+    document.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    selTree=TREES[i];
+    const h=hm(selTree.ft);
+    document.getElementById('hbVal').textContent=h.toFixed(2)+'x';
+    document.getElementById('hbDesc').textContent='— '+hmLabel(h)+' elevation difficulty';
+    document.getElementById('hbadge').classList.add('show');
+    recalc();
+  };
+  sg.appendChild(b);
+});
+
+function showTab(id,btn){
+  document.getElementById('tab-time').classList.toggle('hidden',id!=='time');
+  document.getElementById('tab-proposal').classList.toggle('hidden',id!=='proposal');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(id==='proposal') recalcProposal();
+}
+
+function showModel(m){
+  ['purchase','lease'].forEach(x=>{
+    document.getElementById('mpanel-'+x).classList.toggle('on',x===m);
+    document.getElementById('mbtn-'+x).classList.toggle('on',x===m);
+  });
+}
+
+function updateExp(el){
+  const lvl=EXP[parseInt(el.value)-1];
+  document.getElementById('expLabel').textContent=lvl.label;
+  document.getElementById('expMult').textContent='('+lvl.mult+'x base)';
+  recalc();
+}
+function updateCrew(el){
+  document.getElementById('crewLabel').textContent=el.value;
+  recalc();
+}
+
+function fmtM(m){
+  const h=Math.floor(m/60),mn=Math.round(m%60);
+  if(h===0)return mn+'m';
+  if(mn===0)return h+'h';
+  return h+'h '+mn+'m';
+}
+function fmt$(v){
+  return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function renderBars(phases,mult,ec,elId,cls){
+  const adj=phases.map(p=>({...p,a:(p.mins*mult)/ec}));
+  const mx=Math.max(...adj.map(p=>p.a));
+  document.getElementById(elId).innerHTML=adj.map(p=>`
+    <div class="phase">
+      <div class="ph-label">${p.label}</div>
+      <div class="ph-wrap"><div class="ph-bar ${cls}" style="width:${mx>0?p.a/mx*100:0}%"></div></div>
+      <div class="ph-time">${fmtM(p.a)}</div>
+    </div>`).join('');
+  return adj.reduce((s,p)=>s+p.a,0);
+}
+
+function recalc(){
+  if(!selTree) return;
+  const crew=parseInt(document.getElementById('crewSize').value);
+  const mult=EXP[parseInt(document.getElementById('experience').value)-1].mult
+            *parseFloat(document.getElementById('lift').value)
+            *parseFloat(document.getElementById('conditions').value);
+  const ec=crew<=6?crew:6+(crew-6)*0.5;
+
+  const iMins=renderBars(getInstallPhases(selTree),  mult, ec, 'installPhases',  'inst');
+  const tMins=renderBars(getTakedownPhases(selTree), mult, ec, 'takedownPhases', 'tdwn');
+
+  const ih=iMins/60, tdh=tMins/60;
+  document.getElementById('totalHours').textContent=ih<1?fmtM(iMins):ih.toFixed(1)+'h';
+  document.getElementById('timeRange').textContent=
+    'Range: '+(ih*.85).toFixed(1)+'h \u2013 '+(ih*1.2).toFixed(1)+'h  |  Takedown est: '+tdh.toFixed(1)+'h';
+
+  const t=selTree;
+  document.getElementById('specsGrid').innerHTML=[
+    ['Height',t.size],['Branches',t.branches.toLocaleString()],
+    ['Tips',t.tips.toLocaleString()],['Lit Count',t.litCount.toLocaleString()],
+    ['Boxes',t.boxes],['Frame Dia.',t.frameDia+'"'],
+    ['Total Dia.',t.totalDia+'"'],['Amps',t.watts+'A'],
+  ].map(([l,v])=>`<div class="spec"><div class="sl">${l}</div><div class="sv">${v}</div></div>`).join('');
+
+  const tips=[];
+  const h=hm(t.ft);
+  if(h>=1.3) tips.push('Height difficulty <strong>'+h.toFixed(2)+'x</strong> \u2014 elevated phases take significantly longer on a '+t.size+' tree.');
+  if(t.boxes>10) tips.push('<strong>'+t.boxes+' boxes</strong> \u2014 stage all boxes at the base before starting.');
+  if(crew<4&&t.branches>100) tips.push(t.branches+' branches with '+crew+' worker'+(crew>1?'s':'')+' \u2014 consider a larger crew.');
+  if(t.ft>=30) tips.push('Trees 30\'+ require a <strong>boom lift or scaffold</strong> for safe upper work.');
+  tips.push('Verify circuit capacity \u2014 this tree draws <strong>'+t.watts+'A</strong>.');
+  document.getElementById('tipBox').innerHTML=tips.map(x=>'&#8226; '+x).join('<br/>');
+
+  document.getElementById('timeResults').classList.remove('hidden');
+  _c={ih,tdh,crew};
+  recalcProposal();
+}
+
+function recalcProposal(){
+  if(!_c||!selTree){
+    document.getElementById('proposalCard').classList.add('hidden');
+    document.getElementById('noTreeMsg').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('proposalCard').classList.remove('hidden');
+  document.getElementById('noTreeMsg').classList.add('hidden');
+
+  const {ih,tdh,crew}=_c;
+  const rate  =parseFloat(document.getElementById('laborRate').value)||0;
+  const markup=parseFloat(document.getElementById('markup').value);
+  const treeP =parseFloat(document.getElementById('treePrice').value)||0;
+  const stor  =parseFloat(document.getElementById('storageFee').value)||0;
+  const lyrs  =parseInt(document.getElementById('leaseYears').value);
+  const mkpct =Math.round((markup-1)*100);
+
+  const iSub=ih *crew*rate;
+  const tSub=tdh*crew*rate;
+  const iTot=iSub*markup;
+  const tTot=tSub*markup;
+  const grand=treeP+iTot+tTot;
+
+  document.getElementById('p-treeprice').textContent=fmt$(treeP);
+  document.getElementById('p-inst-hrs').textContent=(ih*crew).toFixed(1)+' hrs';
+  document.getElementById('p-inst-sub').textContent=fmt$(iSub);
+  document.getElementById('p-inst-mkup').textContent=fmt$(iSub*(markup-1));
+  document.getElementById('p-inst-tot').textContent=fmt$(iTot);
+  document.getElementById('p-td-hrs').textContent=(tdh*crew).toFixed(1)+' hrs';
+  document.getElementById('p-td-sub').textContent=fmt$(tSub);
+  document.getElementById('p-td-mkup').textContent=fmt$(tSub*(markup-1));
+  document.getElementById('p-td-tot').textContent=fmt$(tTot);
+  document.getElementById('p-grand').textContent=fmt$(grand);
+  document.getElementById('p-mkpct').textContent=mkpct;
+
+  const amort  =treeP/lyrs;
+  const annBase=amort+iSub+tSub+stor;
+  const annFee =annBase*markup;
+  const lTotal =annFee*lyrs;
+  const vsP    =lTotal-grand;
+
+  document.getElementById('l-amort').textContent=fmt$(amort);
+  document.getElementById('l-inst').textContent=fmt$(iTot);
+  document.getElementById('l-td').textContent=fmt$(tTot);
+  document.getElementById('l-stor').textContent=fmt$(stor);
+  document.getElementById('l-mkup').textContent=fmt$(annBase*(markup-1));
+  document.getElementById('l-annual').textContent=fmt$(annFee);
+  document.getElementById('l-total').textContent=fmt$(lTotal);
+  document.getElementById('l-vs').textContent=(vsP>=0?'+':'')+fmt$(vsP);
+  document.getElementById('l-yrlbl').textContent=lyrs;
+  document.getElementById('l-mkpct').textContent=mkpct;
+}
+
+updateExp(document.getElementById('experience'));
+updateCrew(document.getElementById('crewSize'));
+</script>
+</body>
+</html>
